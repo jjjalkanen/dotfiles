@@ -1,0 +1,70 @@
+# ============================================================
+# bashrc_extra — sourced at the end of ~/.bashrc
+# Part of ~/dotfiles — do not edit ~/.bashrc directly
+# ============================================================
+
+# ── Editor ────────────────────────────────────────────────────
+export EDITOR=nvim
+export VISUAL=nvim
+
+# ── History: shared across all shells ─────────────────────────
+HISTSIZE=50000
+HISTFILESIZE=200000
+HISTCONTROL=ignoreboth:erasedups     # no dupes, no leading-space commands
+shopt -s histappend                  # append, never overwrite
+
+# After every command: write to file, clear in-memory list, re-read file.
+# This makes history available instantly in every open shell.
+PROMPT_COMMAND="history -a; history -c; history -r${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
+
+# ── PATH ──────────────────────────────────────────────────────
+# Add directories only if they exist and aren't already in PATH
+_add_to_path() {
+  case ":$PATH:" in
+    *":$1:"*) ;;  # already present
+    *) [ -d "$1" ] && export PATH="$1:$PATH" ;;
+  esac
+}
+
+_add_to_path "$HOME/bin"
+_add_to_path "$HOME/.local/bin"
+_add_to_path "$HOME/pernosco-submit"
+
+# Cargo (Rust)
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+
+# NVM (Node)
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+[ -s "$NVM_DIR/bash_completion" ] && . "$NVM_DIR/bash_completion"
+
+unset -f _add_to_path
+
+# ── Aliases ───────────────────────────────────────────────────
+alias ll='ls -alF'
+alias la='ls -A'
+alias l='ls -CF'
+
+# ── GPG / SSH agent ──────────────────────────────────────────
+export GPG_TTY=$(tty)
+if command -v gpgconf &>/dev/null; then
+  export SSH_AUTH_SOCK=$(gpgconf --list-dirs agent-ssh-socket)
+fi
+
+# ── fzf: fuzzy finder ────────────────────────────────────────
+# Ctrl+R  fuzzy reverse history search
+# Ctrl+T  find files under current dir
+# Alt+C   cd into a subdirectory
+if command -v fzf &>/dev/null; then
+  eval "$(fzf --bash 2>/dev/null)" || {
+    # Older fzf versions use separate scripts
+    [ -f /usr/share/doc/fzf/examples/key-bindings.bash ] && . /usr/share/doc/fzf/examples/key-bindings.bash
+    [ -f /usr/share/doc/fzf/examples/completion.bash ]   && . /usr/share/doc/fzf/examples/completion.bash
+  }
+  # Use fd for fzf if available (faster, respects .gitignore)
+  if command -v fd &>/dev/null; then
+    export FZF_DEFAULT_COMMAND='fd --type f --hidden --follow --exclude .git'
+    export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
+    export FZF_ALT_C_COMMAND='fd --type d --hidden --follow --exclude .git'
+  fi
+fi

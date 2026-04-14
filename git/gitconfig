@@ -1,0 +1,67 @@
+[user]
+	name = Jari Jalkanen
+	email = jjalkanen@mozilla.com
+
+[core]
+	editor = nvim
+
+[sequence]
+	editor = nvim
+
+[init]
+	defaultBranch = main
+
+[push]
+	autoSetupRemote = true
+
+[pull]
+	rebase = true
+
+[diff]
+	colorMoved = default
+
+[merge]
+	conflictstyle = zdiff3
+
+[rerere]
+	enabled = true
+
+[alias]
+	# ── Everyday shortcuts ─────────────────────────────────
+	st  = status
+	ch  = checkout
+	co  = commit
+	br  = branch
+	sw  = switch
+
+	# ── Staging & unstaging ────────────────────────────────
+	ds      = diff --cached
+	unstage = reset HEAD --
+	discard = checkout --
+
+	# ── Committing ─────────────────────────────────────────
+	amn = commit --amend
+	nmn = commit --amend --no-edit
+	undo = reset HEAD~1 --mixed
+
+	edit = "!f() { GIT_SEQUENCE_EDITOR=\"sed -i '1s/^pick/edit/'\" git rebase -i $1~1; }; f"
+
+	# ── Pushing ────────────────────────────────────────────
+	please = push --force-with-lease
+
+	# ── Log ────────────────────────────────────────────────
+	lg   = log --oneline --graph --decorate --all -20
+	lgf  = log --oneline --graph --decorate --all
+	last = log -1 HEAD --stat
+
+	# ── Branches ───────────────────────────────────────────
+	bls = for-each-ref --sort=committerdate --format='%(committerdate:format:%Y-%m-%d %H:%M:%S) %(if)%(HEAD)%(then)  %(color:green)%(refname:short)*%(color:reset)%(else)  %(refname:short)%(end)' refs/heads/
+	gone = "!git branch -vv | grep ': gone]' | awk '{print $1}'"
+
+	# ── Info ───────────────────────────────────────────────
+	root      = rev-parse --show-toplevel
+	authors   = shortlog -sn --no-merges
+	whoami    = "!echo $(git config user.name) '<'$(git config user.email)'>'"
+	aliases   = config --get-regexp ^alias\\.
+	conflicts = diff --name-only --diff-filter=U
+	delta     = "!f() { git diff --stat ${1:-main}...HEAD; }; f"
